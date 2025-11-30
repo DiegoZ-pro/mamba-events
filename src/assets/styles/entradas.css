@@ -1,0 +1,332 @@
+/* ===========================
+   ESTILOS DE VENTA DE ENTRADAS
+   =========================== */
+
+/* Formulario de Venta */
+.form-venta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #00ff88;
+}
+
+.form-group input,
+.form-group select {
+  padding: 0.75rem 1rem;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #00ff88;
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+}
+
+.form-group select option {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+/* Display de Precio */
+.precio-display {
+  padding: 1rem;
+  background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+  border: 2px solid #00ff88;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 1.2rem;
+  color: #00ff88;
+}
+
+/* Modal de QR */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-qr {
+  position: relative;
+  background: #1a1a1a;
+  border: 2px solid #00ff88;
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 90%;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  color: #ccc;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.modal-close:hover {
+  background: #333;
+  color: #00ff88;
+  transform: rotate(90deg);
+}
+
+.modal-title {
+  color: #00ff88;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+}
+
+.qr-container {
+  display: flex;
+  justify-content: center;
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.qr-image {
+  width: 300px;
+  height: 300px;
+  display: block;
+}
+
+.entrada-detalles {
+  background: #0a0a0a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 1rem 0;
+}
+
+.entrada-detalles p {
+  margin: 0.75rem 0;
+  color: #ccc;
+  font-size: 1rem;
+}
+
+.entrada-detalles strong {
+  color: #00ff88;
+  margin-right: 0.5rem;
+}
+
+.codigo-qr-text {
+  font-family: 'Courier New', monospace;
+  color: #ff6b9d;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.modal-actions button {
+  flex: 1;
+}
+
+/* Filtros */
+.filtros {
+  display: flex;
+  gap: 1rem;
+}
+
+.filtro-select {
+  padding: 0.5rem 1rem;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filtro-select:hover {
+  border-color: #00ff88;
+}
+
+.filtro-select:focus {
+  outline: none;
+  border-color: #00ff88;
+}
+
+/* Tabla de Entradas */
+.table-container {
+  overflow-x: auto;
+}
+
+.table-entradas {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-entradas thead {
+  background: #1a1a1a;
+}
+
+.table-entradas th {
+  padding: 1rem;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #00ff88;
+  border-bottom: 2px solid #333;
+}
+
+.table-entradas tbody tr {
+  background: #0a0a0a;
+  transition: all 0.3s ease;
+}
+
+.table-entradas tbody tr:hover {
+  background: #1a1a1a;
+  transform: translateX(5px);
+}
+
+.table-entradas td {
+  padding: 1rem;
+  border-bottom: 1px solid #1a1a1a;
+  color: #ccc;
+  font-size: 0.9rem;
+}
+
+.codigo-qr {
+  font-family: 'Courier New', monospace;
+  color: #ff6b9d;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge-general {
+  background: #4d9dff;
+  color: #000;
+}
+
+.badge-vip {
+  background: #ff9d4d;
+  color: #000;
+}
+
+.badge-valido {
+  background: #00ff88;
+  color: #000;
+}
+
+.badge-usado {
+  background: #666;
+  color: #fff;
+}
+
+/* Estados */
+.loading-state,
+.empty-state {
+  padding: 3rem;
+  text-align: center;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .filtros {
+    flex-direction: column;
+  }
+
+  .table-entradas {
+    font-size: 0.8rem;
+  }
+
+  .table-entradas th,
+  .table-entradas td {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .modal-qr {
+    padding: 1.5rem;
+  }
+
+  .qr-image {
+    width: 250px;
+    height: 250px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+}
