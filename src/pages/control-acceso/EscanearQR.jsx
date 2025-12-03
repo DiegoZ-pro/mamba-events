@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Html5QrcodeScanner } from 'html5-qrcode'
 import { entradasService } from '../../services/entradasService'
 import { eventosService } from '../../services/eventosService'
+import { Camera, X, CheckCircle, Search } from 'lucide-react'
 import Header from '../../components/Header'
 import '../../assets/styles/control-acceso.css'
 
@@ -227,7 +228,9 @@ export default function EscanearQR() {
         {/* Sección de Escaneo */}
         <div className="section-card">
           <div className="scanner-header">
-            <div className="qr-icon-header">📷</div>
+            <div className="qr-icon-header">
+              <Camera size={24} />
+            </div>
             <h3 className="section-title">Escanear QR</h3>
           </div>
 
@@ -286,7 +289,9 @@ export default function EscanearQR() {
           {/* Mensajes de error/éxito */}
           {error && (
             <div className="mensaje-validacion error">
-              <span className="mensaje-icono">✕</span>
+              <span className="mensaje-icono">
+                <X size={24} />
+              </span>
               <div className="mensaje-contenido">
                 <strong>{error.split(' - ')[0]}</strong>
                 {error.split(' - ')[1] && <p>{error.split(' - ')[1]}</p>}
@@ -296,7 +301,9 @@ export default function EscanearQR() {
 
           {success && (
             <div className="mensaje-validacion success">
-              <span className="mensaje-icono">✓</span>
+              <span className="mensaje-icono">
+                <CheckCircle size={24} />
+              </span>
               <div className="mensaje-contenido">
                 <strong>{success.split(' - ')[0]}</strong>
                 {success.split(' - ')[1] && <p>{success.split(' - ')[1]}</p>}
@@ -363,7 +370,8 @@ export default function EscanearQR() {
               className="busqueda-input"
             />
             <button className="btn-buscar" onClick={handleBuscar}>
-              🔍 Buscar
+              <Search size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+              Buscar
             </button>
           </div>
         </div>
@@ -378,7 +386,9 @@ export default function EscanearQR() {
             <div className="accesos-list">
               {accesos.map(acceso => (
                 <div key={acceso.id} className="acceso-item">
-                  <div className="acceso-icon">✓</div>
+                  <div className="acceso-icon">
+                    <CheckCircle size={20} />
+                  </div>
                   <div className="acceso-info">
                     <div className="acceso-nombre">{acceso.cliente_nombre}</div>
                     <div className="acceso-detalles">

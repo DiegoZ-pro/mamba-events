@@ -23,6 +23,7 @@
 .search-box {
   flex: 1;
   max-width: 400px;
+  position: relative;
 }
 
 .input-search {
@@ -190,7 +191,6 @@
 .btn-icon {
   background: transparent;
   border: none;
-  font-size: 1.2rem;
   cursor: pointer;
   padding: 0.5rem;
   border-radius: 6px;
@@ -198,10 +198,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #999;
 }
 
 .btn-icon:hover {
-  background: rgba(255, 255, 255, 0.1);
   transform: scale(1.1);
 }
 
@@ -219,16 +219,32 @@
   transform: none;
 }
 
+/* Colores específicos para cada tipo de botón */
+.btn-edit {
+  color: #4d9dff;
+}
+
 .btn-edit:hover {
   background: rgba(77, 157, 255, 0.2);
+  color: #6db0ff;
+}
+
+.btn-reset {
+  color: #ffc107;
 }
 
 .btn-reset:hover {
   background: rgba(255, 193, 7, 0.2);
+  color: #ffcd38;
+}
+
+.btn-delete {
+  color: #ff4d4d;
 }
 
 .btn-delete:hover {
   background: rgba(255, 77, 77, 0.2);
+  color: #ff6b6b;
 }
 
 /* --- MODAL --- */
@@ -276,12 +292,14 @@
   background: transparent;
   border: none;
   color: #999;
-  font-size: 1.5rem;
   cursor: pointer;
   padding: 0.5rem;
   border-radius: 6px;
   transition: all 0.2s ease;
   line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .modal-close:hover {
@@ -542,7 +560,6 @@
   }
 
   .btn-icon {
-    font-size: 1rem;
     padding: 0.4rem;
   }
 }

@@ -19,7 +19,9 @@ export default function Login() {
     const result = await login(email, password)
     
     if (result.success) {
-      navigate('/dashboard')
+      // Redirigir a la ruta raíz "/" que automáticamente 
+      // llevará al usuario a su dashboard según su rol
+      navigate('/')
     } else {
       setError(result.error)
     }

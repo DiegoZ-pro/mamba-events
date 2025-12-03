@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import { eventosService } from '../../services/eventosService'
 import { entradasService } from '../../services/entradasService'
 import { qrGenerator } from '../../utils/qrGenerator'
+import { Download, X } from 'lucide-react'
 import Header from '../../components/Header'
 import '../../assets/styles/entradas.css'
 
@@ -168,7 +169,9 @@ export default function VentaEntrada() {
         {qrGenerado && entradaVendida && (
           <div className="modal-overlay" onClick={handleCerrarModal}>
             <div className="modal-qr" onClick={(e) => e.stopPropagation()}>
-              <button className="modal-close" onClick={handleCerrarModal}>✕</button>
+              <button className="modal-close" onClick={handleCerrarModal}>
+                <X size={24} />
+              </button>
               
               <h2 className="modal-title">¡Entrada Vendida Exitosamente!</h2>
               
@@ -186,7 +189,8 @@ export default function VentaEntrada() {
 
               <div className="modal-actions">
                 <button className="btn-primary" onClick={handleDescargarQR}>
-                  📥 Descargar QR
+                  <Download size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                  Descargar QR
                 </button>
                 <button className="btn-secondary" onClick={handleCerrarModal}>
                   Cerrar

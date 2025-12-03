@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { eventosService } from '../../services/eventosService'
 import { clienteService } from '../../services/clienteService'
 import { qrGenerator } from '../../utils/qrGenerator'
+import { CheckCircle, Download, Calendar, Clock, Headphones, User, Ticket, Lightbulb } from 'lucide-react'
 import Header from '../../components/Header'
 import '../../assets/styles/cliente.css'
 
@@ -168,7 +169,9 @@ export default function ComprarEntrada() {
         <Header title="¡Compra Exitosa!" />
         <div className="page-content">
           <div className="confirmacion-compra">
-            <div className="confirmacion-icono">✅</div>
+            <div className="confirmacion-icono">
+              <CheckCircle size={64} strokeWidth={2} />
+            </div>
             <h2 className="confirmacion-titulo">¡Tu entrada ha sido comprada!</h2>
             
             <div className="qr-display">
@@ -209,7 +212,7 @@ export default function ComprarEntrada() {
 
             <div className="confirmacion-acciones">
               <button className="btn-primary" onClick={handleDescargarQR}>
-                📥 Descargar QR
+                <Download size={18} /> Descargar QR
               </button>
               {user && (
                 <button className="btn-secondary" onClick={() => navigate('/mis-entradas')}>
@@ -222,7 +225,10 @@ export default function ComprarEntrada() {
             </div>
 
             <div className="confirmacion-nota">
-              <p>💡 Guarda este código QR, lo necesitarás para ingresar al evento</p>
+              <p>
+                <Lightbulb size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                Guarda este código QR, lo necesitarás para ingresar al evento
+              </p>
             </div>
           </div>
         </div>
@@ -243,14 +249,23 @@ export default function ComprarEntrada() {
               <span className="badge-genero" style={{ background: '#8b5cf6' }}>
                 {evento.genero}
               </span>
-              <p>📅 {new Date(evento.fecha).toLocaleDateString('es-BO', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-              })}</p>
-              <p>🕐 {evento.hora}</p>
-              <p>🎧 DJ: {evento.dj}</p>
+              <p>
+                <Calendar size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                {new Date(evento.fecha).toLocaleDateString('es-BO', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric'
+                })}
+              </p>
+              <p>
+                <Clock size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                {evento.hora}
+              </p>
+              <p>
+                <Headphones size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                DJ: {evento.dj}
+              </p>
             </div>
           </div>
 
@@ -260,7 +275,8 @@ export default function ComprarEntrada() {
 
             {user && (
               <div className="usuario-autenticado-badge">
-                👤 Comprando como: <strong>{user.nombre}</strong>
+                <User size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                Comprando como: <strong>{user.nombre}</strong>
               </div>
             )}
 
@@ -339,7 +355,12 @@ export default function ComprarEntrada() {
 
               <div className="form-acciones">
                 <button type="submit" className="btn-primary" disabled={loading}>
-                  {loading ? 'Procesando...' : '🎫 Confirmar Compra'}
+                  {loading ? 'Procesando...' : (
+                    <>
+                      <Ticket size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                      Confirmar Compra
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"

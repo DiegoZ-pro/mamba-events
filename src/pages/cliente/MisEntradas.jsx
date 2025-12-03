@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { clienteService } from '../../services/clienteService'
 import { qrGenerator } from '../../utils/qrGenerator'
+import { Calendar, Clock, Headphones, DollarSign, Eye, Download, X } from 'lucide-react'
 import Header from '../../components/Header'
 import '../../assets/styles/cliente.css'
 
@@ -107,10 +108,22 @@ export default function MisEntradas() {
 
                 <div className="entrada-body">
                   <div className="entrada-info">
-                    <p>📅 {new Date(entrada.eventos?.fecha).toLocaleDateString('es-BO')}</p>
-                    <p>🕐 {entrada.eventos?.hora}</p>
-                    <p>🎧 {entrada.eventos?.dj}</p>
-                    <p>💰 Bs. {entrada.precio}</p>
+                    <p>
+                      <Calendar size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                      {new Date(entrada.eventos?.fecha).toLocaleDateString('es-BO')}
+                    </p>
+                    <p>
+                      <Clock size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                      {entrada.eventos?.hora}
+                    </p>
+                    <p>
+                      <Headphones size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                      {entrada.eventos?.dj}
+                    </p>
+                    <p>
+                      <DollarSign size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                      Bs. {entrada.precio}
+                    </p>
                   </div>
 
                   <div className="entrada-estado">
@@ -129,13 +142,15 @@ export default function MisEntradas() {
                       className="btn-secondary"
                       onClick={() => handleVerQR(entrada)}
                     >
-                      👁️ Ver QR
+                      <Eye size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                      Ver QR
                     </button>
                     <button
                       className="btn-primary"
                       onClick={() => handleDescargarQR(entrada)}
                     >
-                      📥 Descargar
+                      <Download size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                      Descargar
                     </button>
                   </div>
                 </div>
@@ -148,29 +163,32 @@ export default function MisEntradas() {
         {qrSeleccionado && (
           <div className="modal-overlay" onClick={() => setQrSeleccionado(null)}>
             <div className="modal-qr" onClick={(e) => e.stopPropagation()}>
-              <button className="modal-close" onClick={() => setQrSeleccionado(null)}>✕</button>
+              <button className="modal-close" onClick={() => setQrSeleccionado(null)}>
+                <X size={24} />
+              </button>
               
               <h2 className="modal-title">{qrSeleccionado.entrada.eventos?.nombre}</h2>
-          <div className="qr-container">
-            <img src={qrSeleccionado.dataURL} alt="Código QR" className="qr-image" />
-          </div>
+              <div className="qr-container">
+                <img src={qrSeleccionado.dataURL} alt="Código QR" className="qr-image" />
+              </div>
 
-          <div className="entrada-detalles">
-            <p><strong>Código:</strong> {qrSeleccionado.entrada.codigo_qr}</p>
-            <p><strong>Tipo:</strong> {qrSeleccionado.entrada.tipo}</p>
-            <p><strong>Estado:</strong> {qrSeleccionado.entrada.estado}</p>
-          </div>
+              <div className="entrada-detalles">
+                <p><strong>Código:</strong> {qrSeleccionado.entrada.codigo_qr}</p>
+                <p><strong>Tipo:</strong> {qrSeleccionado.entrada.tipo}</p>
+                <p><strong>Estado:</strong> {qrSeleccionado.entrada.estado}</p>
+              </div>
 
-          <button 
-            className="btn-primary"
-            onClick={() => handleDescargarQR(qrSeleccionado.entrada)}
-          >
-            📥 Descargar QR
-          </button>
-        </div>
+              <button 
+                className="btn-primary"
+                onClick={() => handleDescargarQR(qrSeleccionado.entrada)}
+              >
+                <Download size={18} style={{ verticalAlign: 'middle', marginRight: '8px' }} />
+                Descargar QR
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-    )}
-  </div>
-</div>
-)
+    </div>
+  )
 }

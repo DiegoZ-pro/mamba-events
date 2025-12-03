@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Header from '../../components/Header'
 import { eventosService } from '../../services/eventosService'
+import { Calendar, Clock, Headphones, Edit, Trash2 } from 'lucide-react'
 import '../../assets/styles/eventos.css'
 
 export default function GestionEventos() {
@@ -279,7 +280,9 @@ export default function GestionEventos() {
 
                   <div className="card-body">
                     <div className="evento-detail">
-                      <span className="detail-icon">📅</span>
+                      <span className="detail-icon">
+                        <Calendar size={18} />
+                      </span>
                       <span className="detail-text">
                         {new Date(evento.fecha + 'T00:00:00').toLocaleDateString('es-BO', {
                           day: '2-digit',
@@ -290,12 +293,16 @@ export default function GestionEventos() {
                     </div>
 
                     <div className="evento-detail">
-                      <span className="detail-icon">🕐</span>
+                      <span className="detail-icon">
+                        <Clock size={18} />
+                      </span>
                       <span className="detail-text">{evento.hora}</span>
                     </div>
 
                     <div className="evento-detail">
-                      <span className="detail-icon">🎧</span>
+                      <span className="detail-icon">
+                        <Headphones size={18} />
+                      </span>
                       <span className="detail-text">{evento.dj}</span>
                     </div>
 
@@ -330,13 +337,15 @@ export default function GestionEventos() {
                       className="btn-card-action btn-editar"
                       onClick={() => handleEdit(evento)}
                     >
-                      ✏️ Editar
+                      <Edit size={16} style={{ verticalAlign: 'middle', marginRight: '6px' }} />
+                      Editar
                     </button>
                     <button
                       className="btn-card-action btn-eliminar"
                       onClick={() => handleDelete(evento.id)}
                     >
-                      🗑️ Eliminar
+                      <Trash2 size={16} style={{ verticalAlign: 'middle', marginRight: '6px' }} />
+                      Eliminar
                     </button>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { BarChart3, Calendar, Ticket, History, Lock, Users } from 'lucide-react'
 import '../assets/styles/sidebar.css'
 
 export default function Sidebar() {
@@ -15,35 +16,46 @@ export default function Sidebar() {
   const getMenuItems = () => {
     const menuItems = []
 
-    // 🆕 MENÚ PARA CLIENTES - PARTE 4
+    // 🎯 Menú ESPECÍFICO para CLIENTE
     if (user?.rol === 'cliente') {
       menuItems.push(
-        { path: '/catalogo', icon: '🎉', label: 'Eventos Disponibles' },
-        { path: '/mis-entradas', icon: '🎫', label: 'Mis Entradas' },
-        { path: '/mi-historial', icon: '📜', label: 'Mi Historial' }
+        { path: '/catalogo', icon: Calendar, label: 'Eventos' },
+        { path: '/mis-entradas', icon: Ticket, label: 'Mis Entradas' },
+        { path: '/mi-historial', icon: History, label: 'Mi Historial' }
       )
       return menuItems
     }
 
-    // Menú para otros roles (admin, vendedor, guardia)
-    if (user?.rol !== 'cliente') {
-      menuItems.push({ path: '/dashboard', icon: '📊', label: 'Dashboard' })
-    }
-
+    // 🎯 Menú para ADMINISTRADOR
     if (user?.rol === 'administrador') {
-      menuItems.push({ path: '/eventos', icon: '🎉', label: 'Eventos' })
+      menuItems.push(
+        { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
+        { path: '/eventos', icon: Calendar, label: 'Eventos' },
+        { path: '/entradas', icon: Ticket, label: 'Entradas' },
+        { path: '/control-acceso', icon: Lock, label: 'Control Acceso' },
+        { path: '/usuarios', icon: Users, label: 'Usuarios' }
+      )
+      return menuItems
     }
 
-    if (user?.rol === 'administrador' || user?.rol === 'vendedor') {
-      menuItems.push({ path: '/entradas', icon: '🎫', label: 'Entradas' })
+    // 🎯 Menú para VENDEDOR
+    if (user?.rol === 'vendedor') {
+      menuItems.push(
+        { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
+        { path: '/catalogo', icon: Calendar, label: 'Eventos' },
+        { path: '/entradas', icon: Ticket, label: 'Entradas' }
+      )
+      return menuItems
     }
 
-    if (user?.rol === 'administrador' || user?.rol === 'guardia') {
-      menuItems.push({ path: '/control-acceso', icon: '🔓', label: 'Control Acceso' })
-    }
-
-    if (user?.rol === 'administrador') {
-      menuItems.push({ path: '/usuarios', icon: '👥', label: 'Usuarios' })
+    // 🎯 Menú para GUARDIA
+    if (user?.rol === 'guardia') {
+      menuItems.push(
+        { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
+        { path: '/catalogo', icon: Calendar, label: 'Eventos' },
+        { path: '/control-acceso', icon: Lock, label: 'Control Acceso' }
+      )
+      return menuItems
     }
 
     return menuItems
@@ -71,16 +83,21 @@ export default function Sidebar() {
       </div>
 
       <nav className="sidebar-nav">
-        {menuItems.map((item) => (
-          <Link
-            key={item.path}
-            to={item.path}
-            className={`nav-item ${location.pathname === item.path ? 'active' : ''}`}
-          >
-            <span className="nav-icon">{item.icon}</span>
-            <span className="nav-label">{item.label}</span>
-          </Link>
-        ))}
+        {menuItems.map((item) => {
+          const IconComponent = item.icon
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`nav-item ${location.pathname === item.path ? 'active' : ''}`}
+            >
+              <span className="nav-icon">
+                <IconComponent size={20} />
+              </span>
+              <span className="nav-label">{item.label}</span>
+            </Link>
+          )
+        })}
       </nav>
 
       <div className="sidebar-footer">

@@ -17,6 +17,28 @@ import MisEntradas from './pages/cliente/MisEntradas'
 import MiHistorial from './pages/cliente/MiHistorial'
 
 import './assets/styles/global.css'
+import { useAuth } from './context/AuthContext'
+
+// ⭐ Componente INLINE para redirigir según el rol (NO es un archivo separado)
+function RoleBasedRedirect() {
+  const { user } = useAuth()
+  
+  if (!user) return <Navigate to="/login" replace />
+  
+  // Redirigir según el rol del usuario
+  switch (user.rol) {
+    case 'administrador':
+      return <Navigate to="/dashboard" replace />
+    case 'vendedor':
+      return <Navigate to="/entradas" replace />
+    case 'guardia':
+      return <Navigate to="/control-acceso" replace />
+    case 'cliente':
+      return <Navigate to="/mi-historial" replace />
+    default:
+      return <Navigate to="/dashboard" replace />
+  }
+}
 
 function App() {
   return (
@@ -44,11 +66,11 @@ function App() {
               </ProtectedRoute>
             }
           >
-            {/* Dashboard - Todos los roles autenticados */}
+            {/* Dashboard - Admin, Vendedor y Guardia (NO clientes) */}
             <Route
               path="dashboard"
               element={
-                <ProtectedRoute allowedRoles={['administrador', 'vendedor', 'guardia', 'cliente']}>
+                <ProtectedRoute allowedRoles={['administrador', 'vendedor', 'guardia']}>
                   <Dashboard />
                 </ProtectedRoute>
               }
@@ -94,7 +116,7 @@ function App() {
               }
             />
 
-            {/* 🆕 CATÁLOGO - Ahora con Layout para usuarios autenticados */}
+            {/* Catálogo - Todos los roles autenticados */}
             <Route
               path="catalogo"
               element={
@@ -123,8 +145,8 @@ function App() {
               }
             />
 
-            {/* Ruta índice */}
-            <Route index element={<Navigate to="catalogo" replace />} />
+            {/* ⭐ Ruta índice - Usa el componente RoleBasedRedirect */}
+            <Route index element={<RoleBasedRedirect />} />
           </Route>
 
           {/* Redirección por defecto */}

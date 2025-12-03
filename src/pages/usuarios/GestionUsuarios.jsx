@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import Header from '../../components/Header'
 import { usuariosService } from '../../services/usuariosService'
+import { Search, Edit, Key, Trash2, X } from 'lucide-react'
 import '../../assets/styles/usuarios.css'
 
 export default function GestionUsuarios() {
@@ -291,12 +292,14 @@ export default function GestionUsuarios() {
         <div className="usuarios-header">
           <div className="usuarios-filtros">
             <div className="search-box">
+              <Search size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#666' }} />
               <input
                 type="text"
-                placeholder="🔍 Buscar por nombre o email..."
+                placeholder="Buscar por nombre o email..."
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 className="input-search"
+                style={{ paddingLeft: '40px' }}
               />
             </div>
 
@@ -378,14 +381,14 @@ export default function GestionUsuarios() {
                           className="btn-icon btn-edit"
                           title="Editar"
                         >
-                          ✏️
+                          <Edit size={16} />
                         </button>
                         <button
                           onClick={() => handleResetPassword(usuario.email)}
                           className="btn-icon btn-reset"
                           title="Resetear contraseña"
                         >
-                          🔑
+                          <Key size={16} />
                         </button>
                         <button
                           onClick={() => handleEliminarUsuario(usuario)}
@@ -393,7 +396,7 @@ export default function GestionUsuarios() {
                           title="Eliminar"
                           disabled={usuario.id === user?.id}
                         >
-                          🗑️
+                          <Trash2 size={16} />
                         </button>
                       </div>
                     </td>
@@ -415,7 +418,7 @@ export default function GestionUsuarios() {
                 onClick={() => setShowModal(false)}
                 className="modal-close"
               >
-                ✕
+                <X size={24} />
               </button>
             </div>
 

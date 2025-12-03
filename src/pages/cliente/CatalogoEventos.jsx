@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { clienteService } from '../../services/clienteService'
+import { Calendar, Clock, Headphones, Ticket, X } from 'lucide-react'
 import Header from '../../components/Header'
 import '../../assets/styles/cliente.css'
 
@@ -102,7 +103,9 @@ export default function CatalogoEventos() {
                 <div className="evento-body">
                   <div className="evento-info">
                     <div className="info-item">
-                      <span className="info-icon">📅</span>
+                      <span className="info-icon">
+                        <Calendar size={18} />
+                      </span>
                       <span>{new Date(evento.fecha).toLocaleDateString('es-BO', {
                         day: '2-digit',
                         month: 'long',
@@ -110,11 +113,15 @@ export default function CatalogoEventos() {
                       })}</span>
                     </div>
                     <div className="info-item">
-                      <span className="info-icon">🕐</span>
+                      <span className="info-icon">
+                        <Clock size={18} />
+                      </span>
                       <span>{evento.hora}</span>
                     </div>
                     <div className="info-item">
-                      <span className="info-icon">🎧</span>
+                      <span className="info-icon">
+                        <Headphones size={18} />
+                      </span>
                       <span>{evento.dj}</span>
                     </div>
                   </div>
@@ -154,7 +161,15 @@ export default function CatalogoEventos() {
                     onClick={() => handleComprar(evento.id)}
                     disabled={evento.disponibles <= 0}
                   >
-                    {evento.disponibles > 0 ? '🎫 Comprar Entrada' : '❌ Agotado'}
+                    {evento.disponibles > 0 ? (
+                      <>
+                        <Ticket size={18} /> Comprar Entrada
+                      </>
+                    ) : (
+                      <>
+                        <X size={18} /> Agotado
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
