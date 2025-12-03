@@ -1,395 +1,538 @@
-import React, { useState, useEffect } from 'react';
-import { usuariosService } from '../../services/usuariosService';
-import '../../assets/styles/usuarios.css';
+import { useState, useEffect } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import Header from '../../components/Header'
+import { usuariosService } from '../../services/usuariosService'
+import '../../assets/styles/usuarios.css'
 
-const GestionUsuarios = () => {
-  const [usuarios, setUsuarios] = useState([]);
-  const [mostrarModal, setMostrarModal] = useState(false);
-  const [modoEdicion, setModoEdicion] = useState(false);
-  const [usuarioSeleccionado, setUsuarioSeleccionado] = useState(null);
-  const [busqueda, setBusqueda] = useState('');
-  const [cargando, setCargando] = useState(false);
-  const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
+export default function GestionUsuarios() {
+  const { user } = useAuth()
+  const [usuarios, setUsuarios] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [showModal, setShowModal] = useState(false)
+  const [editingUsuario, setEditingUsuario] = useState(null)
+  const [filtroRol, setFiltroRol] = useState('todos')
+  const [busqueda, setBusqueda] = useState('')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
   const [formData, setFormData] = useState({
     nombre: '',
     email: '',
+    telefono: '',
     password: '',
-    rol: 'usuario',
-    telefono: ''
-  });
-  const [mostrarPassword, setMostrarPassword] = useState(false);
+    confirmPassword: '',
+    rol: 'vendedor'
+  })
+  const [formErrors, setFormErrors] = useState({})
 
-  // Cargar usuarios al montar el componente
+  // Cargar usuarios al montar
   useEffect(() => {
-    cargarUsuarios();
-  }, []);
+    loadUsuarios()
+  }, [])
 
-  const cargarUsuarios = async () => {
-    setCargando(true);
-    const resultado = await usuariosService.getUsuarios();
+  // Cargar lista de usuarios
+  const loadUsuarios = async () => {
+    setLoading(true)
+    setError('')
+    const { data, error } = await usuariosService.getUsuarios()
     
-    if (resultado.success) {
-      setUsuarios(resultado.data);
+    if (error) {
+      setError('Error al cargar usuarios: ' + error)
     } else {
-      mostrarMensaje('error', 'Error al cargar usuarios: ' + resultado.error);
+      setUsuarios(data || [])
     }
-    setCargando(false);
-  };
+    
+    setLoading(false)
+  }
 
-  const mostrarMensaje = (tipo, texto) => {
-    setMensaje({ tipo, texto });
-    setTimeout(() => setMensaje({ tipo: '', texto: '' }), 4000);
-  };
+  // Filtrar usuarios según búsqueda y rol
+  const usuariosFiltrados = usuarios.filter(usuario => {
+    const matchRol = filtroRol === 'todos' || usuario.rol === filtroRol
+    const matchBusqueda = busqueda === '' || 
+      usuario.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
+      usuario.email.toLowerCase().includes(busqueda.toLowerCase())
+    
+    return matchRol && matchBusqueda
+  })
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value
-    });
-  };
-
-  const abrirModal = (usuario = null) => {
-    if (usuario) {
-      setModoEdicion(true);
-      setUsuarioSeleccionado(usuario);
-      setFormData({
-        nombre: usuario.nombre,
-        email: usuario.email,
-        password: '', // No mostramos la contraseña al editar
-        rol: usuario.rol,
-        telefono: usuario.telefono || ''
-      });
-    } else {
-      setModoEdicion(false);
-      setUsuarioSeleccionado(null);
-      setFormData({
-        nombre: '',
-        email: '',
-        password: '',
-        rol: 'usuario',
-        telefono: ''
-      });
-    }
-    setMostrarPassword(false);
-    setMostrarModal(true);
-  };
-
-  const cerrarModal = () => {
-    setMostrarModal(false);
-    setModoEdicion(false);
-    setUsuarioSeleccionado(null);
-    setMostrarPassword(false);
+  // Abrir modal para crear
+  const handleNuevoUsuario = () => {
+    setEditingUsuario(null)
     setFormData({
       nombre: '',
       email: '',
+      telefono: '',
       password: '',
-      rol: 'usuario',
-      telefono: ''
-    });
-  };
+      confirmPassword: '',
+      rol: 'vendedor'
+    })
+    setFormErrors({})
+    setShowModal(true)
+  }
 
-  const validarFormulario = () => {
+  // Abrir modal para editar
+  const handleEditarUsuario = (usuario) => {
+    setEditingUsuario(usuario)
+    setFormData({
+      nombre: usuario.nombre,
+      email: usuario.email,
+      telefono: usuario.telefono,
+      password: '',
+      confirmPassword: '',
+      rol: usuario.rol
+    })
+    setFormErrors({})
+    setShowModal(true)
+  }
+
+  // Validar formulario
+  const validateForm = async () => {
+    const errors = {}
+
+    // Validar nombre
     if (!formData.nombre.trim()) {
-      mostrarMensaje('error', 'El nombre es obligatorio');
-      return false;
+      errors.nombre = 'El nombre es obligatorio'
     }
-    if (!formData.email.trim()) {
-      mostrarMensaje('error', 'El email es obligatorio');
-      return false;
-    }
-    // Validar formato de email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      mostrarMensaje('error', 'El formato del email no es válido');
-      return false;
-    }
-    // Validar contraseña solo al crear (no al editar)
-    if (!modoEdicion && !formData.password) {
-      mostrarMensaje('error', 'La contraseña es obligatoria');
-      return false;
-    }
-    if (!modoEdicion && formData.password.length < 6) {
-      mostrarMensaje('error', 'La contraseña debe tener al menos 6 caracteres');
-      return false;
-    }
-    return true;
-  };
 
-  const guardarUsuario = async () => {
-    if (!validarFormulario()) return;
-
-    setCargando(true);
-    let resultado;
-
-    if (modoEdicion) {
-      // Al editar, solo enviar la contraseña si se ingresó una nueva
-      const datosActualizar = { ...formData };
-      if (!datosActualizar.password) {
-        delete datosActualizar.password;
+    // Validar email solo al crear
+    if (!editingUsuario) {
+      if (!formData.email.trim()) {
+        errors.email = 'El email es obligatorio'
+      } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+        errors.email = 'Email inválido'
+      } else {
+        // Verificar si el email ya existe
+        const exists = await usuariosService.checkEmailExists(formData.email)
+        if (exists) {
+          errors.email = 'Este email ya está registrado'
+        }
       }
-      resultado = await usuariosService.updateUsuario(usuarioSeleccionado.id, datosActualizar);
+    }
+
+    // Validar teléfono
+    if (!formData.telefono.trim()) {
+      errors.telefono = 'El teléfono es obligatorio'
+    }
+
+    // Validar contraseña solo al crear
+    if (!editingUsuario) {
+      if (!formData.password) {
+        errors.password = 'La contraseña es obligatoria'
+      } else if (formData.password.length < 6) {
+        errors.password = 'La contraseña debe tener al menos 6 caracteres'
+      }
+
+      if (!formData.confirmPassword) {
+        errors.confirmPassword = 'Confirma la contraseña'
+      } else if (formData.password !== formData.confirmPassword) {
+        errors.confirmPassword = 'Las contraseñas no coinciden'
+      }
+    }
+
+    // Validar rol
+    if (!formData.rol) {
+      errors.rol = 'Selecciona un rol'
+    }
+
+    setFormErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
+  // Manejar envío del formulario
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setSuccess('')
+
+    // Validar formulario
+    const isValid = await validateForm()
+    if (!isValid) return
+
+    setLoading(true)
+
+    if (editingUsuario) {
+      // Actualizar usuario existente
+      const { data, error } = await usuariosService.updateUsuario(editingUsuario.id, {
+        nombre: formData.nombre,
+        telefono: formData.telefono,
+        rol: formData.rol
+      })
+
+      if (error) {
+        setError(error)
+      } else {
+        setSuccess('Usuario actualizado exitosamente')
+        setShowModal(false)
+        loadUsuarios()
+      }
     } else {
-      resultado = await usuariosService.createUsuario(formData);
+      // Crear nuevo usuario
+      const { data, error } = await usuariosService.createUsuario({
+        nombre: formData.nombre,
+        email: formData.email,
+        telefono: formData.telefono,
+        password: formData.password,
+        rol: formData.rol
+      })
+
+      if (error) {
+        setError(error)
+      } else {
+        setSuccess('Usuario creado exitosamente')
+        setShowModal(false)
+        loadUsuarios()
+      }
     }
 
-    if (resultado.success) {
-      mostrarMensaje('success', modoEdicion ? 'Usuario actualizado exitosamente' : 'Usuario creado exitosamente');
-      await cargarUsuarios();
-      cerrarModal();
+    setLoading(false)
+
+    // Limpiar mensaje después de 3 segundos
+    setTimeout(() => {
+      setSuccess('')
+    }, 3000)
+  }
+
+  // Manejar eliminación de usuario
+  const handleEliminarUsuario = async (usuario) => {
+    // Confirmación
+    const confirmar = window.confirm(
+      `¿Estás seguro de eliminar a ${usuario.nombre}?\n\nEsta acción marcará al usuario como inactivo.`
+    )
+
+    if (!confirmar) return
+
+    setLoading(true)
+    setError('')
+    
+    const { data, error } = await usuariosService.deleteUsuario(usuario.id)
+
+    if (error) {
+      setError(error)
     } else {
-      mostrarMensaje('error', resultado.error);
-    }
-    setCargando(false);
-  };
-
-  const eliminarUsuario = async (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar este usuario? Esta acción no se puede deshacer.')) {
-      return;
+      setSuccess('Usuario eliminado exitosamente')
+      loadUsuarios()
     }
 
-    setCargando(true);
-    const resultado = await usuariosService.deleteUsuario(id);
+    setLoading(false)
 
-    if (resultado.success) {
-      mostrarMensaje('success', 'Usuario eliminado exitosamente');
-      await cargarUsuarios();
+    // Limpiar mensaje después de 3 segundos
+    setTimeout(() => {
+      setSuccess('')
+    }, 3000)
+  }
+
+  // Resetear contraseña
+  const handleResetPassword = async (email) => {
+    const confirmar = window.confirm(
+      `¿Enviar email de recuperación de contraseña a ${email}?`
+    )
+
+    if (!confirmar) return
+
+    setLoading(true)
+    const { error } = await usuariosService.resetPassword(email)
+
+    if (error) {
+      setError(error)
     } else {
-      mostrarMensaje('error', 'Error al eliminar usuario: ' + resultado.error);
+      setSuccess('Email de recuperación enviado')
     }
-    setCargando(false);
-  };
 
-  const usuariosFiltrados = usuarios.filter(u => 
-    (u.nombre && u.nombre.toLowerCase().includes(busqueda.toLowerCase())) ||
-    (u.email && u.email.toLowerCase().includes(busqueda.toLowerCase())) ||
-    (u.telefono && u.telefono.toLowerCase().includes(busqueda.toLowerCase()))
-  );
+    setLoading(false)
 
-  const contarActivos = () => {
-    // Como no tenemos campo "estado" en la BD, contamos todos los usuarios
-    return usuarios.length;
-  };
+    setTimeout(() => {
+      setSuccess('')
+    }, 3000)
+  }
 
-  const contarAdmins = () => {
-    return usuarios.filter(u => u.rol === 'administrador').length;
-  };
+  // Obtener color del badge según rol
+  const getRolBadgeClass = (rol) => {
+    switch(rol) {
+      case 'administrador': return 'badge-admin'
+      case 'vendedor': return 'badge-vendedor'
+      case 'guardia': return 'badge-guardia'
+      case 'cliente': return 'badge-cliente'
+      default: return 'badge-default'
+    }
+  }
 
-  const contarGuardias = () => {
-    return usuarios.filter(u => u.rol === 'guardia').length;
-  };
+  // Obtener iniciales del nombre
+  const getIniciales = (nombre) => {
+    return nombre
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2)
+  }
+
+  // Formatear fecha
+  const formatFecha = (fecha) => {
+    return new Date(fecha).toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    })
+  }
 
   return (
-    <div className="gestion-usuarios-container">
-      {/* Mensaje de notificación */}
-      {mensaje.texto && (
-        <div className={`mensaje-notificacion ${mensaje.tipo}`}>
-          {mensaje.texto}
-        </div>
-      )}
+    <div className="page-container">
+      <Header title="Gestión de Usuarios" />
 
-      <div className="usuarios-header">
-        <h1>Gestión de Usuarios</h1>
-        <div className="header-actions">
-          <div className="search-box">
-            <input
-              type="text"
-              placeholder="Buscar usuario..."
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-            />
+      <div className="page-content">
+        {/* Mensajes de éxito y error */}
+        {success && (
+          <div className="alert alert-success">{success}</div>
+        )}
+        {error && (
+          <div className="alert alert-error">{error}</div>
+        )}
+
+        {/* Filtros y botón nuevo */}
+        <div className="usuarios-header">
+          <div className="usuarios-filtros">
+            <div className="search-box">
+              <input
+                type="text"
+                placeholder="🔍 Buscar por nombre o email..."
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                className="input-search"
+              />
+            </div>
+
+            <select
+              value={filtroRol}
+              onChange={(e) => setFiltroRol(e.target.value)}
+              className="select-filtro"
+            >
+              <option value="todos">Todos los roles</option>
+              <option value="administrador">Administrador</option>
+              <option value="vendedor">Vendedor</option>
+              <option value="guardia">Guardia</option>
+              <option value="cliente">Cliente</option>
+            </select>
           </div>
-          <button className="btn-nuevo" onClick={() => abrirModal()}>
+
+          <button
+            onClick={handleNuevoUsuario}
+            className="btn btn-primary"
+          >
             + Nuevo Usuario
           </button>
         </div>
-      </div>
 
-      <div className="usuarios-stats">
-        <div className="stat-card">
-          <div className="stat-icon usuarios-icon">👥</div>
-          <div className="stat-info">
-            <h3>{usuarios.length}</h3>
-            <p>Total Usuarios</p>
+        {/* Tabla de usuarios */}
+        {loading && usuarios.length === 0 ? (
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p>Cargando usuarios...</p>
           </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon admins-icon">⭐</div>
-          <div className="stat-info">
-            <h3>{contarAdmins()}</h3>
-            <p>Administradores</p>
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon guardias-icon">🛡️</div>
-          <div className="stat-info">
-            <h3>{contarGuardias()}</h3>
-            <p>Guardias</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="usuarios-tabla-container">
-        {cargando && usuarios.length === 0 ? (
-          <div className="cargando">Cargando usuarios...</div>
         ) : usuariosFiltrados.length === 0 ? (
-          <div className="sin-resultados">
-            {busqueda ? 'No se encontraron usuarios con ese término de búsqueda' : 'No hay usuarios registrados'}
+          <div className="empty-state">
+            <p>No se encontraron usuarios</p>
+            {busqueda && (
+              <button 
+                onClick={() => setBusqueda('')}
+                className="btn btn-secondary"
+              >
+                Limpiar búsqueda
+              </button>
+            )}
           </div>
         ) : (
-          <table className="usuarios-tabla">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Email</th>
-                <th>Teléfono</th>
-                <th>Rol</th>
-                <th>Fecha Registro</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {usuariosFiltrados.map(usuario => (
-                <tr key={usuario.id}>
-                  <td>{usuario.id.slice(0, 8)}...</td>
-                  <td>{usuario.nombre}</td>
-                  <td>{usuario.email}</td>
-                  <td>{usuario.telefono || '-'}</td>
-                  <td>
-                    <span className={`rol-badge ${usuario.rol}`}>
-                      {usuario.rol}
-                    </span>
-                  </td>
-                  <td>{usuario.created_at ? new Date(usuario.created_at).toLocaleDateString() : '-'}</td>
-                  <td className="acciones">
-                    <button 
-                      className="btn-accion editar"
-                      onClick={() => abrirModal(usuario)}
-                      title="Editar"
-                      disabled={cargando}
-                    >
-                      ✎
-                    </button>
-                    <button 
-                      className="btn-accion eliminar"
-                      onClick={() => eliminarUsuario(usuario.id)}
-                      title="Eliminar"
-                      disabled={cargando}
-                    >
-                      ✕
-                    </button>
-                  </td>
+          <div className="usuarios-table-container">
+            <table className="usuarios-table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Email</th>
+                  <th>Teléfono</th>
+                  <th>Rol</th>
+                  <th>Fecha</th>
+                  <th>Acciones</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {usuariosFiltrados.map(usuario => (
+                  <tr key={usuario.id}>
+                    <td>
+                      <div className="usuario-info">
+                        <div className="usuario-avatar">
+                          {getIniciales(usuario.nombre)}
+                        </div>
+                        <span className="usuario-nombre">{usuario.nombre}</span>
+                      </div>
+                    </td>
+                    <td>{usuario.email}</td>
+                    <td>{usuario.telefono}</td>
+                    <td>
+                      <span className={`badge ${getRolBadgeClass(usuario.rol)}`}>
+                        {usuario.rol}
+                      </span>
+                    </td>
+                    <td>{formatFecha(usuario.created_at)}</td>
+                    <td>
+                      <div className="acciones">
+                        <button
+                          onClick={() => handleEditarUsuario(usuario)}
+                          className="btn-icon btn-edit"
+                          title="Editar"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={() => handleResetPassword(usuario.email)}
+                          className="btn-icon btn-reset"
+                          title="Resetear contraseña"
+                        >
+                          🔑
+                        </button>
+                        <button
+                          onClick={() => handleEliminarUsuario(usuario)}
+                          className="btn-icon btn-delete"
+                          title="Eliminar"
+                          disabled={usuario.id === user?.id}
+                        >
+                          🗑️
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
-      {mostrarModal && (
-        <div className="modal-overlay" onClick={cerrarModal}>
+      {/* Modal de formulario */}
+      {showModal && (
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>{modoEdicion ? 'Editar Usuario' : 'Nuevo Usuario'}</h2>
-              <button className="btn-cerrar" onClick={cerrarModal}>✕</button>
+              <h2>{editingUsuario ? 'Editar Usuario' : 'Nuevo Usuario'}</h2>
+              <button
+                onClick={() => setShowModal(false)}
+                className="modal-close"
+              >
+                ✕
+              </button>
             </div>
-            <div className="modal-body">
-              <div className="form-grid">
-                <div className="form-group form-group-full">
-                  <label>Nombre Completo *</label>
-                  <input
-                    type="text"
-                    name="nombre"
-                    value={formData.nombre}
-                    onChange={handleInputChange}
-                    placeholder="Ingrese nombre completo"
-                    disabled={cargando}
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Email *</label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    placeholder="correo@ejemplo.com"
-                    disabled={cargando}
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Teléfono</label>
-                  <input
-                    type="tel"
-                    name="telefono"
-                    value={formData.telefono}
-                    onChange={handleInputChange}
-                    placeholder="+591 7XXXXXXX"
-                    disabled={cargando}
-                  />
-                </div>
-                <div className="form-group form-group-full">
-                  <label>{modoEdicion ? 'Contraseña (dejar vacío para no cambiar)' : 'Contraseña *'}</label>
-                  <div className="password-input-container">
-                    <input
-                      type={mostrarPassword ? "text" : "password"}
-                      name="password"
-                      value={formData.password}
-                      onChange={handleInputChange}
-                      placeholder={modoEdicion ? "Nueva contraseña" : "Ingrese contraseña"}
-                      disabled={cargando}
-                    />
-                    <button 
-                      type="button"
-                      className="btn-toggle-password"
-                      onClick={() => setMostrarPassword(!mostrarPassword)}
-                      disabled={cargando}
-                    >
-                      {mostrarPassword ? '👁️' : '👁️‍🗨️'}
-                    </button>
-                  </div>
-                  {!modoEdicion && (
-                    <small className="password-hint">Mínimo 6 caracteres</small>
-                  )}
-                </div>
-                <div className="form-group form-group-full">
-                  <label>Rol *</label>
-                  <select 
-                    name="rol" 
-                    value={formData.rol} 
-                    onChange={handleInputChange}
-                    disabled={cargando}
-                  >
-                    <option value="usuario">Usuario</option>
-                    <option value="guardia">Guardia</option>
-                    <option value="administrador">Administrador</option>
-                  </select>
-                </div>
+
+            <form onSubmit={handleSubmit} className="usuario-form">
+              <div className="form-group">
+                <label>Nombre completo *</label>
+                <input
+                  type="text"
+                  value={formData.nombre}
+                  onChange={(e) => setFormData({...formData, nombre: e.target.value})}
+                  className={formErrors.nombre ? 'input-error' : ''}
+                />
+                {formErrors.nombre && (
+                  <span className="error-message">{formErrors.nombre}</span>
+                )}
               </div>
-              <p className="form-nota">* Campos obligatorios</p>
-            </div>
-            <div className="modal-footer">
-              <button 
-                className="btn-cancelar" 
-                onClick={cerrarModal}
-                disabled={cargando}
-              >
-                Cancelar
-              </button>
-              <button 
-                className="btn-guardar" 
-                onClick={guardarUsuario}
-                disabled={cargando}
-              >
-                {cargando ? 'Guardando...' : (modoEdicion ? 'Actualizar' : 'Guardar')}
-              </button>
-            </div>
+
+              <div className="form-group">
+                <label>Email *</label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  disabled={!!editingUsuario}
+                  className={formErrors.email ? 'input-error' : ''}
+                />
+                {formErrors.email && (
+                  <span className="error-message">{formErrors.email}</span>
+                )}
+                {editingUsuario && (
+                  <span className="help-text">El email no puede modificarse</span>
+                )}
+              </div>
+
+              <div className="form-group">
+                <label>Teléfono *</label>
+                <input
+                  type="tel"
+                  value={formData.telefono}
+                  onChange={(e) => setFormData({...formData, telefono: e.target.value})}
+                  className={formErrors.telefono ? 'input-error' : ''}
+                />
+                {formErrors.telefono && (
+                  <span className="error-message">{formErrors.telefono}</span>
+                )}
+              </div>
+
+              {!editingUsuario && (
+                <>
+                  <div className="form-group">
+                    <label>Contraseña *</label>
+                    <input
+                      type="password"
+                      value={formData.password}
+                      onChange={(e) => setFormData({...formData, password: e.target.value})}
+                      className={formErrors.password ? 'input-error' : ''}
+                    />
+                    {formErrors.password && (
+                      <span className="error-message">{formErrors.password}</span>
+                    )}
+                  </div>
+
+                  <div className="form-group">
+                    <label>Confirmar contraseña *</label>
+                    <input
+                      type="password"
+                      value={formData.confirmPassword}
+                      onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
+                      className={formErrors.confirmPassword ? 'input-error' : ''}
+                    />
+                    {formErrors.confirmPassword && (
+                      <span className="error-message">{formErrors.confirmPassword}</span>
+                    )}
+                  </div>
+                </>
+              )}
+
+              <div className="form-group">
+                <label>Rol *</label>
+                <select
+                  value={formData.rol}
+                  onChange={(e) => setFormData({...formData, rol: e.target.value})}
+                  className={formErrors.rol ? 'input-error' : ''}
+                >
+                  <option value="vendedor">Vendedor</option>
+                  <option value="guardia">Guardia</option>
+                  <option value="administrador">Administrador</option>
+                </select>
+                {formErrors.rol && (
+                  <span className="error-message">{formErrors.rol}</span>
+                )}
+                <span className="help-text">
+                  Los clientes se registran por su cuenta
+                </span>
+              </div>
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="btn btn-secondary"
+                  disabled={loading}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={loading}
+                >
+                  {loading ? 'Guardando...' : editingUsuario ? 'Actualizar' : 'Crear Usuario'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
     </div>
-  );
-};
-
-export default GestionUsuarios;
+  )
+}

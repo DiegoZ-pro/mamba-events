@@ -76,7 +76,7 @@ export default function EscanearQR() {
       // Cargar accesos recientes (últimas 10 entradas validadas)
       const accesoRecientes = result.data
         .filter(e => e.estado === 'Usado')
-        .sort((a, b) => new Date(b.fecha_validacion) - new Date(a.fecha_validacion))
+        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
         .slice(0, 10)
       
       setAccesos(accesoRecientes)
@@ -122,6 +122,7 @@ export default function EscanearQR() {
     }
   }
 
+  // ✅ FUNCIÓN CORREGIDA
   const validarEntrada = async (codigo = codigoManual) => {
     setError('')
     setSuccess('')
@@ -136,40 +137,39 @@ export default function EscanearQR() {
       return
     }
 
-    // Buscar entrada por código QR
-    const result = await entradasService.getEntradaByQR(codigo.trim())
+    // ✅ CORRECCIÓN: Orden correcto de parámetros (codigoQR, eventoId)
+    const result = await entradasService.validarEntrada(codigo.trim(), eventoActivo)
     
     if (!result.success) {
-      setError('❌ Entrada No Encontrada - El código QR no existe en el sistema')
+      // Manejar diferentes tipos de error
+      if (result.tipo === 'no_existe') {
+        setError('❌ Entrada No Encontrada - El código QR no existe en el sistema')
+      } else if (result.tipo === 'evento_incorrecto') {
+        const eventoEntrada = result.data?.eventos?.nombre || 'Desconocido'
+        const eventoActual = eventos.find(e => e.id === eventoActivo)?.nombre || 'Actual'
+        setError(`❌ Evento Incorrecto - Esta entrada es para "${eventoEntrada}", no para "${eventoActual}"`)
+      } else if (result.tipo === 'ya_usado') {
+        setError('❌ Entrada Ya Utilizada - Esta entrada ya fue validada anteriormente')
+      } else {
+        setError(`❌ Error - ${result.error}`)
+      }
       return
     }
 
+    // ✅ Validación exitosa
     const entrada = result.data
-
-    // Verificar que la entrada sea del evento activo
-    if (entrada.evento_id !== eventoActivo) {
-      const eventoEntrada = eventos.find(e => e.id === entrada.evento_id)
-      const eventoActual = eventos.find(e => e.id === eventoActivo)
-      setError(`❌ Evento Incorrecto - Esta entrada es para el evento "${eventoEntrada?.nombre}", no para el evento actual "${eventoActual?.nombre}"`)
-      return
-    }
-
-    // Verificar si ya fue usada
-    if (entrada.estado === 'Usado') {
-      setError('❌ Entrada Ya Utilizada - Esta entrada ya fue validada anteriormente')
-      return
-    }
-
-    // Validar entrada
-    const validacionResult = await entradasService.validateEntrada(entrada.id)
+    setSuccess(`✅ Acceso Permitido - Entrada validada correctamente para ${entrada.cliente_nombre}`)
+    setCodigoManual('')
     
-    if (validacionResult.success) {
-      setSuccess(`✅ Acceso Permitido - Entrada validada correctamente para ${entrada.cliente_nombre}`)
-      setCodigoManual('')
-      await cargarDatos() // Recargar datos
-    } else {
-      setError('❌ Error al validar la entrada')
-    }
+    // Recargar datos después de 1 segundo
+    setTimeout(async () => {
+      await cargarDatos()
+      // Limpiar mensajes después de 3 segundos
+      setTimeout(() => {
+        setSuccess('')
+        setError('')
+      }, 3000)
+    }, 1000)
   }
 
   const handleValidarClick = () => {
@@ -184,7 +184,7 @@ export default function EscanearQR() {
           e.estado === 'Usado' && 
           e.cliente_nombre.toLowerCase().includes(busqueda.toLowerCase())
         )
-        .sort((a, b) => new Date(b.fecha_validacion) - new Date(a.fecha_validacion))
+        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
         .slice(0, 10)
       
       setAccesos(accesosFiltrados)
@@ -194,7 +194,7 @@ export default function EscanearQR() {
   }
 
   const formatHora = (fecha) => {
-    if (!fecha) return ''
+    if (!fecha) return 'Ahora'
     const date = new Date(fecha)
     return date.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: true })
   }
@@ -211,14 +211,14 @@ export default function EscanearQR() {
             value={eventoActivo}
             onChange={(e) => {
               setEventoActivo(e.target.value)
-              cargarDatos()
+              setTimeout(() => cargarDatos(), 100)
             }}
             className="evento-select"
           >
             <option value="">Seleccionar evento</option>
             {eventos.map(evento => (
               <option key={evento.id} value={evento.id}>
-                {evento.nombre} - {evento.fecha} {evento.hora}
+                {evento.nombre} - {new Date(evento.fecha).toLocaleDateString('es-BO')} {evento.hora}
               </option>
             ))}
           </select>
@@ -247,7 +247,7 @@ export default function EscanearQR() {
                   </div>
                 </div>
               </div>
-              <p className="qr-text">Escaneo de código QR</p>
+              <p className="qr-text">Toca para iniciar escaneo de código QR</p>
             </div>
           ) : (
             <div className="scanner-active">
@@ -271,7 +271,7 @@ export default function EscanearQR() {
               value={codigoManual}
               onChange={(e) => setCodigoManual(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleValidarClick()}
-              placeholder="Código QR o escanear"
+              placeholder="Ingresa código QR manualmente o escanea"
               className="codigo-input"
             />
             <button 
@@ -344,7 +344,7 @@ export default function EscanearQR() {
             <div className="progreso-barra">
               <div 
                 className="progreso-fill" 
-                style={{ width: `${(stats.validadas / stats.total) * 100}%` }}
+                style={{ width: `${stats.total > 0 ? (stats.validadas / stats.total) * 100 : 0}%` }}
               ></div>
             </div>
           </div>
@@ -385,8 +385,8 @@ export default function EscanearQR() {
                       <span className={`badge badge-${acceso.tipo.toLowerCase()}`}>
                         {acceso.tipo}
                       </span>
-                      <span className="acceso-hora">{formatHora(acceso.fecha_validacion)}</span>
-                      <span className="acceso-por">por {acceso.cliente_nombre}</span>
+                      <span className="acceso-hora">{formatHora(acceso.updated_at)}</span>
+                      <span className="acceso-evento">{acceso.eventos?.nombre || 'Evento'}</span>
                     </div>
                   </div>
                 </div>

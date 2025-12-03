@@ -99,9 +99,17 @@ export const authService = {
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser()
       
-      if (authError) throw authError
+      // Si el error es "Auth session missing", es normal - no hay sesión
+      if (authError) {
+        if (authError.message === 'Auth session missing!') {
+          console.log('No hay sesión activa (normal)')
+          return { success: false, user: null }
+        }
+        throw authError
+      }
       
       if (!user) {
+        console.log('No hay usuario autenticado')
         return { success: false, user: null }
       }
 
@@ -116,6 +124,7 @@ export const authService = {
         throw userError
       }
 
+      console.log('Usuario autenticado:', userData.email)
       return { success: true, user: userData }
     } catch (error) {
       console.error('Error en getCurrentUser:', error)

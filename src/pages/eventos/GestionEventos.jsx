@@ -260,7 +260,7 @@ export default function GestionEventos() {
           </div>
         )}
 
-        <div className="eventos-list">
+        <div className="eventos-grid">
           {eventos.length === 0 ? (
             <div className="empty-state">
               <p>No hay eventos creados. ¡Crea tu primer evento!</p>
@@ -271,68 +271,73 @@ export default function GestionEventos() {
               const progress = calculateProgress(evento.id, evento.capacidad_maxima)
 
               return (
-                <div key={evento.id} className="evento-card">
-                  <div className="evento-header">
-                    <div>
-                      <h3 className="evento-nombre">{evento.nombre}</h3>
-                      <span className="evento-genero">{evento.genero}</span>
-                    </div>
-                    <div className="evento-actions">
-                      <button
-                        className="btn-icon btn-edit"
-                        onClick={() => handleEdit(evento)}
-                        title="Editar"
-                      >
-                        ✏️
-                      </button>
-                      <button
-                        className="btn-icon btn-delete"
-                        onClick={() => handleDelete(evento.id)}
-                        title="Eliminar"
-                      >
-                        🗑️
-                      </button>
-                    </div>
+                <div key={evento.id} className="evento-card-vertical">
+                  <div className="card-header">
+                    <span className="evento-genero-badge">{evento.genero}</span>
+                    <h3 className="evento-titulo">{evento.nombre}</h3>
                   </div>
 
-                  <div className="evento-info">
-                    <div className="info-item">
-                      <span className="info-label">Fecha:</span>
-                      <span className="info-value">
+                  <div className="card-body">
+                    <div className="evento-detail">
+                      <span className="detail-icon">📅</span>
+                      <span className="detail-text">
                         {new Date(evento.fecha + 'T00:00:00').toLocaleDateString('es-BO', {
-                          year: 'numeric',
-                          month: '2-digit',
-                          day: '2-digit'
-                        })} - {evento.hora}
+                          day: '2-digit',
+                          month: 'long',
+                          year: 'numeric'
+                        })}
                       </span>
                     </div>
-                    <div className="info-item">
-                      <span className="info-label">DJ:</span>
-                      <span className="info-value">{evento.dj}</span>
-                    </div>
-                    <div className="info-item">
-                      <span className="info-label">Capacidad:</span>
-                      <span className="info-value">
-                        {stats.totalVendidas}/{evento.capacidad_maxima}
-                      </span>
-                    </div>
-                    <div className="info-item">
-                      <span className="info-label">Precio General:</span>
-                      <span className="info-value">Bs. {evento.precio_general}</span>
-                    </div>
-                    <div className="info-item">
-                      <span className="info-label">Precio VIP:</span>
-                      <span className="info-value">Bs. {evento.precio_vip}</span>
-                    </div>
-                  </div>
 
-                  <div className="evento-progress">
+                    <div className="evento-detail">
+                      <span className="detail-icon">🕐</span>
+                      <span className="detail-text">{evento.hora}</span>
+                    </div>
+
+                    <div className="evento-detail">
+                      <span className="detail-icon">🎧</span>
+                      <span className="detail-text">{evento.dj}</span>
+                    </div>
+
+                    <div className="precios-container">
+                      <div className="precio-box">
+                        <div className="precio-label">General</div>
+                        <div className="precio-valor">Bs. {evento.precio_general}</div>
+                      </div>
+                      <div className="precio-box">
+                        <div className="precio-label">VIP</div>
+                        <div className="precio-valor">Bs. {evento.precio_vip}</div>
+                      </div>
+                    </div>
+
+                    <div className="capacidad-info">
+                      <div className="capacidad-text">
+                        {stats.totalVendidas} de {evento.capacidad_maxima} disponibles
+                      </div>
+                      <div className="capacidad-porcentaje">{progress.toFixed(1)}%</div>
+                    </div>
+
                     <div className="progress-bar">
                       <div
                         className="progress-fill"
                         style={{ width: `${progress}%` }}
                       ></div>
                     </div>
+                  </div>
+
+                  <div className="card-actions">
+                    <button
+                      className="btn-card-action btn-editar"
+                      onClick={() => handleEdit(evento)}
+                    >
+                      ✏️ Editar
+                    </button>
+                    <button
+                      className="btn-card-action btn-eliminar"
+                      onClick={() => handleDelete(evento.id)}
+                    >
+                      🗑️ Eliminar
+                    </button>
                   </div>
                 </div>
               )

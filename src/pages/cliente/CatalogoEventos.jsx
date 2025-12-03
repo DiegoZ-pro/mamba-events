@@ -33,7 +33,7 @@ export default function CatalogoEventos() {
   const generosUnicos = [...new Set(eventos.map(e => e.genero))]
 
   const handleComprar = (eventoId) => {
-    navigate(`/comprar-entrada/${eventoId}`)
+    navigate(`/comprar/${eventoId}`)
   }
 
   const getColorGenero = (genero) => {

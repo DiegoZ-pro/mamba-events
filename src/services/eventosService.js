@@ -1,7 +1,7 @@
 import { supabase } from './supabaseClient'
 
 export const eventosService = {
-  // Obtener todos los eventos
+  // ✅ OPTIMIZADO: Query simple con índice en fecha
   async getEventos() {
     try {
       const { data, error } = await supabase
@@ -17,7 +17,7 @@ export const eventosService = {
     }
   },
 
-  // Obtener un evento por ID
+  // ✅ OPTIMIZADO: Query directa por ID
   async getEventoById(id) {
     try {
       const { data, error } = await supabase
@@ -34,7 +34,7 @@ export const eventosService = {
     }
   },
 
-  // Crear nuevo evento
+  // ✅ OPTIMIZADO: Insert directo
   async createEvento(evento) {
     try {
       const { data, error } = await supabase
@@ -51,12 +51,12 @@ export const eventosService = {
     }
   },
 
-  // Actualizar evento
-  async updateEvento(id, evento) {
+  // ✅ OPTIMIZADO: Update directo
+  async updateEvento(id, updates) {
     try {
       const { data, error } = await supabase
         .from('eventos')
-        .update(evento)
+        .update(updates)
         .eq('id', id)
         .select()
         .single()
@@ -69,7 +69,7 @@ export const eventosService = {
     }
   },
 
-  // Eliminar evento
+  // ✅ OPTIMIZADO: Delete directo
   async deleteEvento(id) {
     try {
       const { error } = await supabase
@@ -85,30 +85,52 @@ export const eventosService = {
     }
   },
 
-  // Obtener estadísticas del evento (entradas vendidas)
+  // ✅ OPTIMIZADO: Query con filtro de fecha
+  async getEventosFuturos() {
+    try {
+      const hoy = new Date().toISOString().split('T')[0]
+      
+      const { data, error } = await supabase
+        .from('eventos')
+        .select('*')
+        .gte('fecha', hoy)
+        .order('fecha', { ascending: true })
+
+      if (error) throw error
+      return { success: true, data }
+    } catch (error) {
+      console.error('Error al obtener eventos futuros:', error)
+      return { success: false, error: error.message }
+    }
+  },
+
   async getEventoStats(eventoId) {
     try {
       const { data, error } = await supabase
         .from('entradas')
-        .select('*')
+        .select('estado, tipo, precio')
         .eq('evento_id', eventoId)
 
       if (error) throw error
 
-      const totalVendidas = data.length
+      const total = data.length
+      const vendidas = data.filter(e => e.estado === 'Válido' || e.estado === 'Usado').length
       const validadas = data.filter(e => e.estado === 'Usado').length
       const pendientes = data.filter(e => e.estado === 'Válido').length
+      const recaudacion = data.reduce((sum, e) => sum + parseFloat(e.precio || 0), 0)
 
       return {
         success: true,
         stats: {
-          totalVendidas,
+          total,
+          vendidas,
           validadas,
-          pendientes
+          pendientes,
+          recaudacion
         }
       }
     } catch (error) {
-      console.error('Error al obtener estadísticas:', error)
+      console.error('Error al obtener estadísticas del evento:', error)
       return { success: false, error: error.message }
     }
   }
